@@ -11,7 +11,8 @@ public class Enemy : MonoBehaviour
 
     protected virtual void Start()
     {
-        player = FindAnyObjectByType<Player>().transform;
+        Player p = FindAnyObjectByType<Player>();
+        if (p != null) player = p.transform;
     }
 
     protected virtual void FixedUpdate()
@@ -65,6 +66,23 @@ public class Enemy : MonoBehaviour
 
     protected virtual void Die()
     {
+        // === 과제1: 적이 죽을 때 픽업 스폰 시도 ===
+        if (PickupSpawner.Instance != null)
+        {
+            PickupSpawner.Instance.TrySpawnAt(transform.position);
+        }
+
+        // === 과제2: 점수 증가 + VFX/SFX ===
+        if (GameManager.Instance != null)
+        {
+            GameManager.Instance.OnEnemyKilled();
+        }
+        if (EffectsManager.Instance != null)
+        {
+            EffectsManager.Instance.SpawnEnemyDeathVFX(transform.position);
+            EffectsManager.Instance.PlayEnemyDeathSFX();
+        }
+
         Destroy(gameObject);
     }
 }
